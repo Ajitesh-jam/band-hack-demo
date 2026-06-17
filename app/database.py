@@ -1,66 +1,34 @@
-import logging
-import os
-import random
-import time
-from contextlib import contextmanager
+from sqlalchemy import create_engine, Column, Integer, String, text
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.declarative import declarative_base
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+DATABASE_URL = "postgresql://user:password@db:5432/mydatabase"
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-# Database connection string from environment variable
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/appdb")
-
-# SQLAlchemy Engine
-# For a production application, you'd want a robust connection pool.
-# For this demo, we'll keep it simple.
-engine = create_engine(DATABASE_URL, pool_size=5, max_overflow=10) # Using a connection pool
-
+engine = create_engine(DATABASE_URL, pool_size=10, max_overflow=20)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
-def init_db():
-    # This would typically be handled by a migration tool like Alembic
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database initialized.")
+class Item(Base):
+    __tablename__ = "items"
 
-@contextmanager
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    description = Column(String, index=True)
+
 def get_db():
-    """Dependency for getting a database session."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
-def get_db_connection():
-    """
-    Returns a database connection from the pool.
-    """
+def create_tables():
+    Base.metadata.create_all(bind=engine)
+
+def get_current_connections():
     db = SessionLocal()
-    return db
-
-def close_db_connection(db):
-    """Closes the database connection."""
-    db.close()
-
-def demonstrate_db_operations():
-    """Demonstrates basic database operations."""
     try:
-        with get_db() as db:
-            # Perform some dummy operations
-            logger.info(f"Performing DB operations with session: {db}")
-            time.sleep(0.1) # Simulate some work
-        logger.info("DB operations completed and session closed.")
-    except Exception as e:
-        logger.error(f"Error during DB operations: {e}")
-
-# This part is for direct execution if needed, not typically used in a web app context
-if __name__ == "__main__":
-    init_db()
-    for _ in range(10):
-        demonstrate_db_operations()
-        time.sleep(0.5)
+        result = db.execute(text("SELECT count(*) FROM pg_stat_activity WHERE datname = 'mydatabase';"))
+        return result.scalar()
+    finally:
+        db.close()
