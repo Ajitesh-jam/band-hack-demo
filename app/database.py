@@ -1,10 +1,13 @@
+import os
 from sqlalchemy import create_engine, Column, Integer, String, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 
-DATABASE_URL = "postgresql://user:password@db:5432/mydatabase"
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@db:5432/mydatabase")
+DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "30"))
+DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "60"))
 
-engine = create_engine(DATABASE_URL, pool_size=30, max_overflow=60)
+engine = create_engine(DATABASE_URL, pool_size=DB_POOL_SIZE, max_overflow=DB_MAX_OVERFLOW)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
