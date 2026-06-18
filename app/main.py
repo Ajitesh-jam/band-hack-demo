@@ -7,7 +7,7 @@ import time
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, JSONResponse
 
 from app.chaos import FaultType, chaos
 from app.database import Order, Product, init_db, session_scope
@@ -88,10 +88,13 @@ def metrics() -> str:
         "# TYPE chaos_error_rate gauge",
         f"chaos_error_rate {chaos.error_rate}",
     ]
-    return "\n".join(lines) + "\n"
+    return "
+".join(lines) + "
+"
 
 
-@app.get("/logs")
+
+@app.get("/logs", response_class=JSONResponse)
 def logs(limit: int = 100, level: str | None = None) -> dict[str, Any]:
     # API endpoint to retrieve buffered server logs with optional limit and level filtering.
     return {"logs": get_logs(limit=limit, level=level), "count": len(get_logs(limit=limit, level=level))}
