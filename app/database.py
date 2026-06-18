@@ -4,7 +4,7 @@ from sqlalchemy.ext.declarative import declarative_base
 
 DATABASE_URL = "postgresql://user:password@db:5432/mydatabase"
 
-engine = create_engine(DATABASE_URL, pool_size=20, max_overflow=40)
+engine = create_engine(DATABASE_URL, pool_size=30, max_overflow=60)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
