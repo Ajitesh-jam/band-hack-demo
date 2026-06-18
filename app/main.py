@@ -93,6 +93,7 @@ def metrics() -> str:
 
 @app.get("/logs")
 def logs(limit: int = 100, level: str | None = None) -> dict[str, Any]:
+    # Existing API endpoint for retrieving server logs.
     return {"logs": get_logs(limit=limit, level=level), "count": len(get_logs(limit=limit, level=level))}
 
 
